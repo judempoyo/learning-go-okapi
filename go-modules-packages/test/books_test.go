@@ -35,15 +35,19 @@ func TestGetBookHandler(t *testing.T) {
 	server := okapi.NewTestServer(t)
 	bs := initiateStore()
 
-	server.Get("/books/{title:string}", handlers.GetBookHandler(bs))
+	server.Get("/books/{id:int}", handlers.GetBookHandler(bs))
 
-	okapitest.GET(t, server.BaseURL+"/books/Miabi").
+	okapitest.GET(t, server.BaseURL+"/books/1").
 		ExpectStatusOK().
-		ExpectBodyContains("Miabi")
+		ExpectBodyContains("Go tour")
 
 	okapitest.GET(t, server.BaseURL+"/books/test").
+		ExpectStatusBadRequest().
+		ExpectBodyContains("id must be a number")
+
+	okapitest.GET(t, server.BaseURL+"/books/9999").
 		ExpectStatusNotFound().
-		ExpectBodyContains("Book not found")
+		ExpectBodyContains("book not found")
 }
 
 func TestCreateBookHandler(t *testing.T) {
@@ -67,14 +71,11 @@ func TestDeleteBookHandler(t *testing.T) {
 	server := okapi.NewTestServer(t)
 
 	bs := initiateStore()
-	server.Delete("/books", handlers.DeleteBookHandler(bs))
+	server.Delete("/books/{id:int}", handlers.DeleteBookHandler(bs))
 
-	req := models.BookRequest{
-		Title: "Miabi",
-	}
 
-	okapitest.DELETE(t, server.BaseURL+"/books").
-		JSONBody(req).
+
+	okapitest.DELETE(t, server.BaseURL+"/books/1").
 		ExpectStatusOK().
 		ExpectJSONPath("message", "Book successfully deleted")
 }
@@ -113,14 +114,15 @@ func TestDeleteBookHandlerNegative(t *testing.T) {
 	server := okapi.NewTestServer(t)
 
 	bs := initiateStore()
-	server.Delete("/books", handlers.DeleteBookHandler(bs))
+	server.Delete("/books/{id:int}", handlers.DeleteBookHandler(bs))
 
-	req := models.BookRequest{
-		Title: "inexistantbook",
-	}
 
-	okapitest.DELETE(t, server.BaseURL+"/books").
-		JSONBody(req).
+	okapitest.DELETE(t, server.BaseURL+"/books/test").
+		ExpectStatusBadRequest().
+		ExpectBodyContains("id must be a number")
+
+	okapitest.DELETE(t, server.BaseURL+"/books/9999").
 		ExpectStatusNotFound().
 		ExpectBodyContains("book not found")
+		
 }

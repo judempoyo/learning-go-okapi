@@ -9,8 +9,9 @@ import (
 type BookRepository interface {
 	FindAll() []models.Book
 	FindByTitle(title string) (models.Book, error)
+	Find(id int) (models.Book, error)
 	Create(book models.Book) (models.Book, error)
-	DeleteByTitle(title string) error
+	Delete(id int) error
 }
 
 type BookService struct {
@@ -37,8 +38,8 @@ func (bs *BookService) FindAllBooks() []models.Book {
 	return bs.repo.FindAll()
 }
 
-func (bs *BookService) FindBook(title string) (*models.Book, error) {
-	b, err := bs.repo.FindByTitle(title)
+func (bs *BookService) FindBook(id int) (*models.Book, error) {
+	b, err := bs.repo.Find(id)
 	if err != nil {
 		return nil, err
 	}
@@ -46,9 +47,10 @@ func (bs *BookService) FindBook(title string) (*models.Book, error) {
 	return &b, nil
 
 }
-func (bs *BookService) DeleteBookWithValidation(title string) error {
 
-	err := bs.repo.DeleteByTitle(title)
+func (bs *BookService) DeleteBookWithValidation(id int) error {
+
+	err := bs.repo.Delete(id)
 	if err != nil {
 		return err
 	}

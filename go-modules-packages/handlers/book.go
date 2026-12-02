@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"net/http"
+	"strconv"
 
 	"github.com/jkaninda/okapi"
 
@@ -22,18 +23,18 @@ func GetBooksHandler(bs *services.BookService) func(*okapi.Context) error {
 func GetBookHandler(bs *services.BookService) func(*okapi.Context) error {
 	return func(c *okapi.Context) error {
 
-		bookTitle := c.Param("title")
-
-		if bookTitle == "" {
+		bookId, err := strconv.Atoi(c.Param("id"))
+		
+		if err != nil {
 			return c.ErrorBadRequest(models.ErrorResponse{
 				Success: false,
 				Status:  http.StatusBadRequest,
-				Message: "Missing book title",
+				Message: "id must be a number",
 				Data:    nil,
 			})
 		}
 
-		b, err := bs.FindBook(bookTitle)
+		b, err := bs.FindBook(bookId)
 
 		if err != nil {
 			return c.ErrorNotFound(models.ErrorResponse{
@@ -55,16 +56,18 @@ func GetBookHandler(bs *services.BookService) func(*okapi.Context) error {
 }
 func DeleteBookHandler(bs *services.BookService) func(*okapi.Context) error {
 	return func(c *okapi.Context) error {
-		var req models.GetBookRequest
-		if err := c.Bind(&req); err != nil {
+		
+		bookId, err := strconv.Atoi(c.Param("id"))
+		
+		if err != nil {
 			return c.ErrorBadRequest(models.ErrorResponse{
 				Success: false,
 				Status:  http.StatusBadRequest,
-				Message: err.Error(),
+				Message: "id must be a number",
 				Data:    nil,
 			})
 		}
-		err := bs.DeleteBookWithValidation(req.Title)
+		err = bs.DeleteBookWithValidation(bookId)
 
 		if err != nil {
 			return c.ErrorNotFound(models.ErrorResponse{

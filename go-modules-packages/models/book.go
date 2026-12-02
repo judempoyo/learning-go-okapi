@@ -1,9 +1,7 @@
 package models
 
 import (
-	"crypto/rand"
 	"errors"
-	"math/big"
 )
 
 type Book struct {
@@ -48,12 +46,40 @@ func NewBookStore() *BookStore {
 		},
 	}
 }
+func (bs BookStore) generateId () int {
+	lastId := bs.LastId()
+	var nextId int 
+
+	if lastId == -1 {
+		nextId = 1
+	}
+	nextId = lastId+1
+
+	return nextId
+}
+
+func (bs BookStore) LastId() int {
+	if len(bs.books) == 0 {
+		return -1
+	}
+	return bs.books[len(bs.books)-1].ID
+}
 
 func (bs *BookStore) FindAll() []Book {
 	books := make([]Book, len(bs.books))
 	copy(books, bs.books)
 
 	return books
+}
+
+func (bs *BookStore) Find(id int) (Book, error) {
+	for _, b := range bs.books {
+		if b.ID == id {
+			return b, nil
+		}
+	}
+
+	return Book{}, errors.New("book not found")
 }
 
 func (bs *BookStore) FindByTitle(title string) (Book, error) {
@@ -71,14 +97,14 @@ func (bs *BookStore) Create(b Book) (Book, error) {
 	if err == nil {
 		return Book{}, errors.New("similar book already exist")
 	}
-	id, _ := rand.Int(rand.Reader, big.NewInt(100))
-	b.ID = int(id.Int64())
+
+	b.ID = bs.generateId()
 	bs.books = append(bs.books, b)
 	return b, nil
 }
-func (bs *BookStore) DeleteByTitle(title string) error {
+func (bs *BookStore) Delete(id int) error {
 	for i, b := range bs.books {
-		if b.Title == title {
+		if b.ID == id {
 			bs.books = append(bs.books[:i], bs.books[i+1:]...)
 			return nil
 		}
