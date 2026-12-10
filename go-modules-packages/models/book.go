@@ -46,19 +46,16 @@ func NewBookStore() *BookStore {
 		},
 	}
 }
-func (bs BookStore) generateId () int {
+func (bs *BookStore) generateId() int {
 	lastId := bs.LastId()
-	var nextId int 
 
 	if lastId == -1 {
-		nextId = 1
+		return 1
 	}
-	nextId = lastId+1
-
-	return nextId
+	return lastId + 1
 }
 
-func (bs BookStore) LastId() int {
+func (bs *BookStore) LastId() int {
 	if len(bs.books) == 0 {
 		return -1
 	}
@@ -106,6 +103,7 @@ func (bs *BookStore) Delete(id int) error {
 	for i, b := range bs.books {
 		if b.ID == id {
 			bs.books = append(bs.books[:i], bs.books[i+1:]...)
+			bs.LastId()
 			return nil
 		}
 	}
