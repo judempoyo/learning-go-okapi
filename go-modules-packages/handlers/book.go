@@ -24,7 +24,7 @@ func GetBookHandler(bs *services.BookService) func(*okapi.Context) error {
 	return func(c *okapi.Context) error {
 
 		bookId, err := strconv.Atoi(c.Param("id"))
-		
+
 		if err != nil {
 			return c.ErrorBadRequest(models.ErrorResponse{
 				Success: false,
@@ -56,9 +56,9 @@ func GetBookHandler(bs *services.BookService) func(*okapi.Context) error {
 }
 func DeleteBookHandler(bs *services.BookService) func(*okapi.Context) error {
 	return func(c *okapi.Context) error {
-		
+
 		bookId, err := strconv.Atoi(c.Param("id"))
-		
+
 		if err != nil {
 			return c.ErrorBadRequest(models.ErrorResponse{
 				Success: false,

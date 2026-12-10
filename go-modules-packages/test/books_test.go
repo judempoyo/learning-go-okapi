@@ -73,8 +73,6 @@ func TestDeleteBookHandler(t *testing.T) {
 	bs := initiateStore()
 	server.Delete("/books/{id:int}", handlers.DeleteBookHandler(bs))
 
-
-
 	okapitest.DELETE(t, server.BaseURL+"/books/1").
 		ExpectStatusOK().
 		ExpectJSONPath("message", "Book successfully deleted")
@@ -116,7 +114,6 @@ func TestDeleteBookHandlerNegative(t *testing.T) {
 	bs := initiateStore()
 	server.Delete("/books/{id:int}", handlers.DeleteBookHandler(bs))
 
-
 	okapitest.DELETE(t, server.BaseURL+"/books/test").
 		ExpectStatusBadRequest().
 		ExpectBodyContains("id must be a number")
@@ -124,5 +121,5 @@ func TestDeleteBookHandlerNegative(t *testing.T) {
 	okapitest.DELETE(t, server.BaseURL+"/books/9999").
 		ExpectStatusNotFound().
 		ExpectBodyContains("book not found")
-		
+
 }
