@@ -101,20 +101,30 @@ func CreateBookHandler(bs *services.BookService) func(*okapi.Context) error {
 
 		book, err := bs.AddBookWithValidation(&req)
 		if err != nil {
-			return c.ErrorBadRequest(models.ErrorResponse{
+			return c.ErrorConflict(models.ErrorResponse{
 				Success: false,
-				Status:  http.StatusBadRequest,
+				Status:  http.StatusConflict,
 				Message: err.Error(),
 				Data:    nil,
 			})
 		}
 
-		response := models.Response{
+		if book != nil {
+			response := models.Response{
 			Success: true,
 			Status:  http.StatusCreated,
 			Message: "Book created successfully",
 			Data:    book,
 		}
 		return c.Created(response)
+		}
+		return c.ErrorInternalServerError(models.ErrorResponse{
+				Success: false,
+				Status:  http.StatusInternalServerError,
+				Message: "Internal server error",
+				Data:    nil,
+			})
+
+		
 	}
 }

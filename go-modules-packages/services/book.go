@@ -1,8 +1,7 @@
 package services
 
 import (
-	"errors"
-
+	"github.com/jkaninda/logger"
 	"github.com/judempoyo/learning-go-okapi/go-modules-packages/models"
 )
 
@@ -28,7 +27,8 @@ func (bs *BookService) AddBookWithValidation(req *models.BookRequest) (*models.B
 
 	b, err := bs.repo.Create(models.Book{Title: req.Title, Price: req.Price})
 	if err != nil {
-		return nil, errors.New("unable to create the book")
+		logger.Error(err.Error())
+		return nil, err
 	}
 
 	return &b, nil

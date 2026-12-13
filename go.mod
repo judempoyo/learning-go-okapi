@@ -4,12 +4,15 @@ go 1.26.8
 
 require github.com/jkaninda/okapi v1.2.0
 
+require gopkg.in/natefinch/lumberjack.v2 v2.2.1 // indirect
+
 require (
 	github.com/getkin/kin-openapi v0.151.0 // indirect
 	github.com/go-openapi/jsonpointer v1.0.2 // indirect
 	github.com/golang-jwt/jwt/v5 v5.3.1 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/jkaninda/go-utils v0.1.4 // indirect
+	github.com/jkaninda/logger v0.0.5
 	github.com/jkaninda/njia v0.0.3 // indirect
 	github.com/oasdiff/yaml v0.1.1 // indirect
 	github.com/oasdiff/yaml3 v0.0.14 // indirect
