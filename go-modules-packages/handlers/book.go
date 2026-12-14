@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"errors"
 	"net/http"
 	"strconv"
 
@@ -37,21 +38,24 @@ func GetBookHandler(bs *services.BookService) func(*okapi.Context) error {
 		b, err := bs.FindBook(bookId)
 
 		if err != nil {
-			return c.ErrorNotFound(models.ErrorResponse{
-				Success: false,
-				Status:  http.StatusNotFound,
-				Message: err.Error(),
-				Data:    nil,
-			})
+			switch {
+			case errors.Is(err, models.ErrBookNotFound):
+				return c.ErrorNotFound(models.ErrorResponse{
+					Success: false,
+					Status:  http.StatusNotFound,
+					Message: "Book not found",
+					Data:    nil,
+				})
+
+			}
 		}
 
-		response := models.Response{
+		return c.OK(models.Response{
 			Success: true,
 			Status:  http.StatusOK,
 			Message: "Book retrieved successfully",
 			Data:    b,
-		}
-		return c.OK(response)
+		})
 	}
 }
 func DeleteBookHandler(bs *services.BookService) func(*okapi.Context) error {
@@ -70,21 +74,23 @@ func DeleteBookHandler(bs *services.BookService) func(*okapi.Context) error {
 		err = bs.DeleteBookWithValidation(bookId)
 
 		if err != nil {
-			return c.ErrorNotFound(models.ErrorResponse{
-				Success: false,
-				Status:  http.StatusNotFound,
-				Message: err.Error(),
-				Data:    nil,
-			})
+			switch {
+			case errors.Is(err, models.ErrBookNotFound):
+				return c.ErrorNotFound(models.ErrorResponse{
+					Success: false,
+					Status:  http.StatusNotFound,
+					Message: "Book not found",
+					Data:    nil,
+				})
+			}
 		}
 
-		response := models.Response{
+		return c.OK(models.Response{
 			Success: true,
 			Status:  http.StatusOK,
 			Message: "Book successfully deleted",
 			Data:    nil,
-		}
-		return c.OK(response)
+		})
 	}
 }
 func CreateBookHandler(bs *services.BookService) func(*okapi.Context) error {
@@ -101,30 +107,30 @@ func CreateBookHandler(bs *services.BookService) func(*okapi.Context) error {
 
 		book, err := bs.AddBookWithValidation(&req)
 		if err != nil {
-			return c.ErrorConflict(models.ErrorResponse{
-				Success: false,
-				Status:  http.StatusConflict,
-				Message: err.Error(),
-				Data:    nil,
-			})
+			switch {
+			case errors.Is(err, models.ErrBookAlreadyExist):
+				return c.ErrorConflict(models.ErrorResponse{
+					Success: false,
+					Status:  http.StatusConflict,
+					Message: "Similar Book already exist, please change the title",
+					Data:    nil,
+				})
+			default:
+				return c.ErrorInternalServerError(models.ErrorResponse{
+					Success: false,
+					Status:  http.StatusInternalServerError,
+					Message: "Internal server error",
+					Data:    nil,
+				})
+			}
 		}
 
-		if book != nil {
-			response := models.Response{
+		return c.Created(models.Response{
 			Success: true,
 			Status:  http.StatusCreated,
 			Message: "Book created successfully",
 			Data:    book,
-		}
-		return c.Created(response)
-		}
-		return c.ErrorInternalServerError(models.ErrorResponse{
-				Success: false,
-				Status:  http.StatusInternalServerError,
-				Message: "Internal server error",
-				Data:    nil,
-			})
+		})
 
-		
 	}
 }

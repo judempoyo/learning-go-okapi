@@ -1,7 +1,9 @@
 package services
 
 import (
-	"github.com/jkaninda/logger"
+	"errors"
+	"fmt"
+
 	"github.com/judempoyo/learning-go-okapi/go-modules-packages/models"
 )
 
@@ -27,7 +29,10 @@ func (bs *BookService) AddBookWithValidation(req *models.BookRequest) (*models.B
 
 	b, err := bs.repo.Create(models.Book{Title: req.Title, Price: req.Price})
 	if err != nil {
-		logger.Error(err.Error())
+		//logger.Error(err.Error())
+		if errors.Is(err, models.ErrBookAlreadyExist) {
+			return nil, fmt.Errorf("Create book : %w ", err)
+		}
 		return nil, err
 	}
 
@@ -41,6 +46,9 @@ func (bs *BookService) FindAllBooks() []models.Book {
 func (bs *BookService) FindBook(id int) (*models.Book, error) {
 	b, err := bs.repo.Find(id)
 	if err != nil {
+		if errors.Is(err, models.ErrBookNotFound) {
+			return nil, fmt.Errorf("Find book : %w ", err)
+		}
 		return nil, err
 	}
 
@@ -52,6 +60,9 @@ func (bs *BookService) DeleteBookWithValidation(id int) error {
 
 	err := bs.repo.Delete(id)
 	if err != nil {
+		if errors.Is(err, models.ErrBookNotFound) {
+			return fmt.Errorf("Delete book : %w ", err)
+		}
 		return err
 	}
 

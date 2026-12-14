@@ -37,6 +37,9 @@ type BookStore struct {
 	books []Book
 }
 
+var ErrBookNotFound = errors.New("book not found")
+var ErrBookAlreadyExist = errors.New("similar book already exist")
+
 func NewBookStore() *BookStore {
 	return &BookStore{
 		books: []Book{
@@ -76,7 +79,7 @@ func (bs *BookStore) Find(id int) (Book, error) {
 		}
 	}
 
-	return Book{}, errors.New("book not found")
+	return Book{}, ErrBookNotFound
 }
 
 func (bs *BookStore) FindByTitle(title string) (Book, error) {
@@ -86,13 +89,13 @@ func (bs *BookStore) FindByTitle(title string) (Book, error) {
 		}
 	}
 
-	return Book{}, errors.New("book not found")
+	return Book{}, ErrBookNotFound
 }
 func (bs *BookStore) Create(b Book) (Book, error) {
 
 	_, err := bs.FindByTitle(b.Title)
 	if err == nil {
-		return Book{}, errors.New("similar book already exist")
+		return Book{}, ErrBookAlreadyExist
 	}
 
 	b.ID = bs.generateId()
@@ -108,6 +111,6 @@ func (bs *BookStore) Delete(id int) error {
 		}
 	}
 
-	return errors.New("book not found")
+	return ErrBookNotFound
 
 }
