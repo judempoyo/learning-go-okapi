@@ -7,6 +7,7 @@ import (
 
 	"github.com/jkaninda/okapi"
 
+	"github.com/judempoyo/learning-go-okapi/go-modules-packages/domain"
 	"github.com/judempoyo/learning-go-okapi/go-modules-packages/models"
 	"github.com/judempoyo/learning-go-okapi/go-modules-packages/services"
 )
@@ -39,14 +40,20 @@ func GetBookHandler(bs *services.BookService) func(*okapi.Context) error {
 
 		if err != nil {
 			switch {
-			case errors.Is(err, models.ErrBookNotFound):
+			case errors.Is(err, domain.ErrBookNotFound):
 				return c.ErrorNotFound(models.ErrorResponse{
 					Success: false,
 					Status:  http.StatusNotFound,
 					Message: "Book not found",
 					Data:    nil,
 				})
-
+			default:
+				return c.ErrorInternalServerError(models.ErrorResponse{
+					Success: false,
+					Status:  http.StatusInternalServerError,
+					Message: "Internal server error",
+					Data:    nil,
+				})
 			}
 		}
 
@@ -75,11 +82,18 @@ func DeleteBookHandler(bs *services.BookService) func(*okapi.Context) error {
 
 		if err != nil {
 			switch {
-			case errors.Is(err, models.ErrBookNotFound):
+			case errors.Is(err, domain.ErrBookNotFound):
 				return c.ErrorNotFound(models.ErrorResponse{
 					Success: false,
 					Status:  http.StatusNotFound,
 					Message: "Book not found",
+					Data:    nil,
+				})
+			default:
+				return c.ErrorInternalServerError(models.ErrorResponse{
+					Success: false,
+					Status:  http.StatusInternalServerError,
+					Message: "Internal server error",
 					Data:    nil,
 				})
 			}
@@ -108,7 +122,7 @@ func CreateBookHandler(bs *services.BookService) func(*okapi.Context) error {
 		book, err := bs.AddBookWithValidation(&req)
 		if err != nil {
 			switch {
-			case errors.Is(err, models.ErrBookAlreadyExist):
+			case errors.Is(err, domain.ErrBookAlreadyExists):
 				return c.ErrorConflict(models.ErrorResponse{
 					Success: false,
 					Status:  http.StatusConflict,

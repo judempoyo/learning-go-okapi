@@ -2,6 +2,8 @@ package models
 
 import (
 	"errors"
+
+	"github.com/judempoyo/learning-go-okapi/go-modules-packages/domain"
 )
 
 type Book struct {
@@ -36,9 +38,6 @@ type ErrorResponse struct {
 type BookStore struct {
 	books []Book
 }
-
-var ErrBookNotFound = errors.New("book not found")
-var ErrBookAlreadyExist = errors.New("similar book already exist")
 
 func NewBookStore() *BookStore {
 	return &BookStore{
@@ -79,7 +78,7 @@ func (bs *BookStore) Find(id int) (Book, error) {
 		}
 	}
 
-	return Book{}, ErrBookNotFound
+	return Book{}, domain.ErrBookNotFound
 }
 
 func (bs *BookStore) FindByTitle(title string) (Book, error) {
@@ -89,13 +88,16 @@ func (bs *BookStore) FindByTitle(title string) (Book, error) {
 		}
 	}
 
-	return Book{}, ErrBookNotFound
+	return Book{}, domain.ErrBookNotFound
 }
 func (bs *BookStore) Create(b Book) (Book, error) {
 
 	_, err := bs.FindByTitle(b.Title)
 	if err == nil {
-		return Book{}, ErrBookAlreadyExist
+		return Book{}, domain.ErrBookAlreadyExists
+	}
+	if !errors.Is(err, domain.ErrBookNotFound) {
+		return Book{}, err
 	}
 
 	b.ID = bs.generateId()
@@ -111,6 +113,6 @@ func (bs *BookStore) Delete(id int) error {
 		}
 	}
 
-	return ErrBookNotFound
+	return domain.ErrBookNotFound
 
 }
