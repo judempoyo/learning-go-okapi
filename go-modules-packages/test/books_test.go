@@ -156,3 +156,54 @@ func TestDeleteBookHandlerNegative(t *testing.T) {
 		ExpectStatusNotFound().
 		ExpectBodyContains("Book not found")
 }
+
+
+func TestCreateBookHandlerTitleLengthBoundaries(t *testing.T) {
+	server := okapi.NewTestServer(t)
+	bs := initiateStore()
+
+	server.Post("/books", handlers.CreateBookHandler(bs))
+
+	tests := []struct {
+		name       string
+		title      string
+		wantStatus int
+	}{
+		{
+			name:       "minimum title length",
+			title:      "Go!",
+			wantStatus: 201,
+		},
+		{
+			name:       "maximum title length",
+			title:      strings.Repeat("a", 50),
+			wantStatus: 201,
+		},
+		{
+			name:       "title exceeds maximum length",
+			title:      strings.Repeat("a", 51),
+			wantStatus: 422,
+		},
+		{
+			name:       "unicode title with 50 runes",
+			title:      strings.Repeat("猫", 50),
+			wantStatus: 201,
+		},
+		{
+			name:       "unicode title with 51 runes",
+			title:      strings.Repeat("猫", 51),
+			wantStatus: 422,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			okapitest.POST(t, server.BaseURL+"/books").
+				JSONBody(models.BookRequest{
+					Title: tt.title,
+					Price: 50,
+				}).
+				ExpectStatus(tt.wantStatus)
+		})
+	}
+}

@@ -3,6 +3,7 @@ package services
 import (
 	"errors"
 	"fmt"
+	"unicode/utf8"
 
 	"github.com/judempoyo/learning-go-okapi/go-modules-packages/domain"
 	"github.com/judempoyo/learning-go-okapi/go-modules-packages/models"
@@ -43,17 +44,17 @@ func (bs *BookService) AddBookWithValidation(req *models.BookRequest) (*models.B
 		})
 	}
 
-	if req.Title != "" && len(req.Title) < 3 {
+	if req.Title != "" && utf8.RuneCountInString(req.Title) < 3 {
 		validationErrors = append(validationErrors, domain.ValidationError{
 			Field:   "title",
-			Message: fmt.Sprintf("length %v must be at least 3 characters", len(req.Title)),
+			Message: fmt.Sprintf("length %v must be at least 3 characters", utf8.RuneCountInString(req.Title)),
 		})
 	}
 
-	if req.Title != "" && len(req.Title) > 50 {
+	if req.Title != "" && utf8.RuneCountInString(req.Title) > 50 {
 		validationErrors = append(validationErrors, domain.ValidationError{
 			Field:   "title",
-			Message: fmt.Sprintf("length %v must be at under or equal to 50 characters", len(req.Title)),
+			Message: fmt.Sprintf("length %v must be at under or equal to 50 characters", utf8.RuneCountInString(req.Title)),
 		})
 	}
 
