@@ -7,8 +7,8 @@ import (
 
 type Book struct {
 	ID    int    `json:"id"`
-	Title string `json:"title" maxLength:"50" minLength:"5" required:"true" description:"Book name"`
-	Price int    `json:"price" min:"1" max:"100" required:"true" description:"Book price"`
+	Title string `json:"title" maxLength:"50" minLength:"3" required:"true" description:"Book name"`
+	Price int    `json:"price" min:"1" required:"true" description:"Book price"`
 }
 
 type BookRequest struct {

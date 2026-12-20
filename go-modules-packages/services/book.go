@@ -50,6 +50,13 @@ func (bs *BookService) AddBookWithValidation(req *models.BookRequest) (*models.B
 		})
 	}
 
+	if req.Title != "" && len(req.Title) > 50 {
+		validationErrors = append(validationErrors, domain.ValidationError{
+			Field:   "title",
+			Message: fmt.Sprintf("length %v must be at under or equal to 50 characters", len(req.Title)),
+		})
+	}
+
 	if len(validationErrors) > 0 {
 		return &models.Book{}, &domain.ValidationErrors{
 			Errors: validationErrors,
