@@ -13,11 +13,8 @@ import (
 )
 
 func initiateStore() *services.BookService {
-
 	bookStore := models.NewBookStore()
-	bookService := services.NewBookService(bookStore)
-
-	return bookService
+	return services.NewBookService(bookStore)
 }
 
 func TestGetBooksHandler(t *testing.T) {
@@ -46,7 +43,8 @@ func TestGetBookHandler(t *testing.T) {
 		ExpectBodyContains("id must be a number")
 
 	okapitest.GET(t, server.BaseURL+"/books/9999").
-		ExpectStatusNotFound()
+		ExpectStatusNotFound().
+		ExpectBodyContains("Book not found")
 }
 
 func TestCreateBookHandler(t *testing.T) {
@@ -68,54 +66,86 @@ func TestCreateBookHandler(t *testing.T) {
 
 func TestDeleteBookHandler(t *testing.T) {
 	server := okapi.NewTestServer(t)
-
 	bs := initiateStore()
+
 	server.Delete("/books/{id:int}", handlers.DeleteBookHandler(bs))
 
 	okapitest.DELETE(t, server.BaseURL+"/books/1").
 		ExpectStatusOK().
 		ExpectJSONPath("message", "Book successfully deleted")
 }
+
 func TestCreateBookHandlerNegative(t *testing.T) {
 	server := okapi.NewTestServer(t)
 	bs := initiateStore()
 
 	server.Post("/books", handlers.CreateBookHandler(bs))
 
+	// Keep the initial number of books to verify that invalid
+	// requests do not modify the store.
+	initialCount := len(bs.FindAllBooks())
+
+	// Missing title.
 	okapitest.POST(t, server.BaseURL+"/books").
 		JSONBody(map[string]any{"price": 50}).
 		ExpectStatus(422)
 
+	// Duplicate title.
+	okapitest.POST(t, server.BaseURL+"/books").
+		JSONBody(models.BookRequest{Title: "Miabi", Price: 50}).
+		ExpectStatusConflict().
+		ExpectBodyContains("Similar Book already exist")
+
+	// Title too short.
 	okapitest.POST(t, server.BaseURL+"/books").
 		JSONBody(models.BookRequest{Title: "Go", Price: 50}).
-		ExpectStatus(422)
+		ExpectStatus(422).
+		ExpectBodyContains("title")
 
+	// Invalid price.
 	okapitest.POST(t, server.BaseURL+"/books").
 		JSONBody(models.BookRequest{Title: "Advanced Go", Price: 0}).
-		ExpectStatusBadRequest()
+		ExpectStatus(422)
 
 	okapitest.POST(t, server.BaseURL+"/books").
 		JSONBody(models.BookRequest{Title: "Advanced Go", Price: -10}).
-		ExpectStatus(422)
+		ExpectStatus(422).
+		ExpectBodyContains("price")
+
+	// Multiple validation errors in one request.
 	okapitest.POST(t, server.BaseURL+"/books").
 		JSONBody(models.BookRequest{Title: "", Price: -10}).
-		ExpectStatus(422)
+		ExpectStatus(422).
+		ExpectBodyContains("title").
+		ExpectBodyContains("price")
+
+	// Empty title.
 	okapitest.POST(t, server.BaseURL+"/books").
 		JSONBody(models.BookRequest{Title: "", Price: 10}).
-		ExpectStatus(422)
+		ExpectStatus(422).
+		ExpectBodyContains("title")
+
+	// Empty request.
 	okapitest.POST(t, server.BaseURL+"/books").
 		JSONBody(map[string]any{}).
-		ExpectStatusBadRequest()
+		ExpectStatus(422)
 
+	// Invalid JSON.
 	okapitest.POST(t, server.BaseURL+"/books").
 		Body(strings.NewReader("{invalid-json}")).
+		Header("Content-Type", "application/json").
 		ExpectStatusBadRequest()
+
+	// No invalid request should have created a book.
+	if got := len(bs.FindAllBooks()); got != initialCount {
+		t.Errorf("expected book count to remain %d, got %d", initialCount, got)
+	}
 }
 
 func TestDeleteBookHandlerNegative(t *testing.T) {
 	server := okapi.NewTestServer(t)
-
 	bs := initiateStore()
+
 	server.Delete("/books/{id:int}", handlers.DeleteBookHandler(bs))
 
 	okapitest.DELETE(t, server.BaseURL+"/books/test").
@@ -123,6 +153,6 @@ func TestDeleteBookHandlerNegative(t *testing.T) {
 		ExpectBodyContains("id must be a number")
 
 	okapitest.DELETE(t, server.BaseURL+"/books/9999").
-		ExpectStatusNotFound()
-
+		ExpectStatusNotFound().
+		ExpectBodyContains("Book not found")
 }

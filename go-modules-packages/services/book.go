@@ -27,16 +27,37 @@ func NewBookService(repo BookRepository) *BookService {
 }
 
 func (bs *BookService) AddBookWithValidation(req *models.BookRequest) (*models.Book, error) {
+	var validationErrors []domain.ValidationError
 
+	if req.Price <= 0 {
+		validationErrors = append(validationErrors, domain.ValidationError{
+			Field:   "price",
+			Message: "must be greater than zero",
+		})
+	}
+
+	if req.Title == "" {
+		validationErrors = append(validationErrors, domain.ValidationError{
+			Field:   "title",
+			Message: "is required",
+		})
+	}
+
+	if req.Title != "" && len(req.Title) < 3 {
+		validationErrors = append(validationErrors, domain.ValidationError{
+			Field:   "title",
+			Message: fmt.Sprintf("length %v must be at least 3 characters", len(req.Title)),
+		})
+	}
+
+	if len(validationErrors) > 0 {
+		return &models.Book{}, &domain.ValidationErrors{
+			Errors: validationErrors,
+		}
+	}
 	b, err := bs.repo.Create(models.Book{Title: req.Title, Price: req.Price})
 	if err != nil {
-		//logger.Error(err.Error())
-		/* switch  {
-		case errors.Is(err, domain.ErrBookAlreadyExists) :
-			return nil, fmt.Errorf("Create book : %w ", err)
-		default:
-		} */
-		fmt.Print(fmt.Errorf("Create book : %w ", err))
+
 		return nil, fmt.Errorf("create book: %w", err)
 	}
 

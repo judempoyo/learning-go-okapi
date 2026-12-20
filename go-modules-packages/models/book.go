@@ -2,8 +2,6 @@ package models
 
 import (
 	"errors"
-	"fmt"
-
 	"github.com/judempoyo/learning-go-okapi/go-modules-packages/domain"
 )
 
@@ -15,7 +13,7 @@ type Book struct {
 
 type BookRequest struct {
 	Title string `json:"title" example:"Learn Okapi framework" description:"Book title"`
-	Price int    `json:"price" description:"Book price" required:"true"`
+	Price int    `json:"price" description:"Book price"`
 }
 
 type GetBookRequest struct {
@@ -32,7 +30,8 @@ type Response struct {
 type ErrorResponse struct {
 	Success bool `json:"success"`
 	Status  int  `json:"status"`
-	Message any  `json:"details"`
+	Message any  `json:"message"`
+	Detail  any  `json:"details"`
 	Data    any  `json:"data"`
 }
 
@@ -99,35 +98,6 @@ func (bs *BookStore) Create(b Book) (Book, error) {
 	}
 	if !errors.Is(err, domain.ErrBookNotFound) {
 		return Book{}, err
-	}
-
-	var validationErrors []domain.ValidationError
-
-	if b.Price <= 0 {
-		validationErrors = append(validationErrors, domain.ValidationError{
-			Field:   "price",
-			Message: "must be greater than zero",
-		})
-	}
-
-	if b.Title == "" {
-		validationErrors = append(validationErrors, domain.ValidationError{
-			Field:   "title",
-			Message: "is required",
-		})
-	}
-
-	if b.Title != "" && len(b.Title) < 3 {
-		validationErrors = append(validationErrors, domain.ValidationError{
-			Field:   "title",
-			Message: fmt.Sprintf("length %v must be at least 3 characters", len(b.Title)),
-		})
-	}
-
-	if len(validationErrors) > 0 {
-		return Book{}, &domain.ValidationErrors{
-			Errors: validationErrors,
-		}
 	}
 
 	b.ID = bs.generateId()

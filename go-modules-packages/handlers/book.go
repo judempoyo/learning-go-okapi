@@ -141,7 +141,8 @@ func CreateBookHandler(bs *services.BookService) func(*okapi.Context) error {
 					Success: false,
 					Status:  http.StatusUnprocessableEntity,
 					Message: validationErrors.Error(),
-					Data:    validationErrors.Errors,
+					Detail:  validationErrors.Errors,
+					Data:    nil,
 				})
 			default:
 				return c.ErrorInternalServerError(models.ErrorResponse{
