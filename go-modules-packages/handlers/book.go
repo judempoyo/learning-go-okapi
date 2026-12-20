@@ -121,6 +121,9 @@ func CreateBookHandler(bs *services.BookService) func(*okapi.Context) error {
 
 		book, err := bs.AddBookWithValidation(&req)
 		if err != nil {
+			//var validationErr *domain.ValidationError
+			var validationErrors *domain.ValidationErrors
+
 			switch {
 			case errors.Is(err, domain.ErrBookAlreadyExists):
 				return c.ErrorConflict(models.ErrorResponse{
@@ -128,6 +131,17 @@ func CreateBookHandler(bs *services.BookService) func(*okapi.Context) error {
 					Status:  http.StatusConflict,
 					Message: "Similar Book already exist, please change the title",
 					Data:    nil,
+				})
+			case errors.As(err, &validationErrors):
+				/* for _, validationErr := range validationErrors.Errors {
+					fmt.Println(validationErr.Field)
+					fmt.Println(validationErr.Message)
+				} */
+				return c.ErrorUnprocessableEntity(models.ErrorResponse{
+					Success: false,
+					Status:  http.StatusUnprocessableEntity,
+					Message: validationErrors.Error(),
+					Data:    validationErrors.Errors,
 				})
 			default:
 				return c.ErrorInternalServerError(models.ErrorResponse{

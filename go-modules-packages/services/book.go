@@ -31,10 +31,13 @@ func (bs *BookService) AddBookWithValidation(req *models.BookRequest) (*models.B
 	b, err := bs.repo.Create(models.Book{Title: req.Title, Price: req.Price})
 	if err != nil {
 		//logger.Error(err.Error())
-		if errors.Is(err, domain.ErrBookAlreadyExists) {
+		/* switch  {
+		case errors.Is(err, domain.ErrBookAlreadyExists) :
 			return nil, fmt.Errorf("Create book : %w ", err)
-		}
-		return nil, err
+		default:
+		} */
+		fmt.Print(fmt.Errorf("Create book : %w ", err))
+		return nil, fmt.Errorf("create book: %w", err)
 	}
 
 	return &b, nil

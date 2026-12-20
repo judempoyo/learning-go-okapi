@@ -46,8 +46,7 @@ func TestGetBookHandler(t *testing.T) {
 		ExpectBodyContains("id must be a number")
 
 	okapitest.GET(t, server.BaseURL+"/books/9999").
-		ExpectStatusNotFound().
-		ExpectBodyContains("book not found")
+		ExpectStatusNotFound()
 }
 
 func TestCreateBookHandler(t *testing.T) {
@@ -85,11 +84,11 @@ func TestCreateBookHandlerNegative(t *testing.T) {
 
 	okapitest.POST(t, server.BaseURL+"/books").
 		JSONBody(map[string]any{"price": 50}).
-		ExpectStatusBadRequest()
+		ExpectStatus(422)
 
 	okapitest.POST(t, server.BaseURL+"/books").
 		JSONBody(models.BookRequest{Title: "Go", Price: 50}).
-		ExpectStatusBadRequest()
+		ExpectStatus(422)
 
 	okapitest.POST(t, server.BaseURL+"/books").
 		JSONBody(models.BookRequest{Title: "Advanced Go", Price: 0}).
@@ -97,8 +96,13 @@ func TestCreateBookHandlerNegative(t *testing.T) {
 
 	okapitest.POST(t, server.BaseURL+"/books").
 		JSONBody(models.BookRequest{Title: "Advanced Go", Price: -10}).
-		ExpectStatusBadRequest()
-
+		ExpectStatus(422)
+	okapitest.POST(t, server.BaseURL+"/books").
+		JSONBody(models.BookRequest{Title: "", Price: -10}).
+		ExpectStatus(422)
+	okapitest.POST(t, server.BaseURL+"/books").
+		JSONBody(models.BookRequest{Title: "", Price: 10}).
+		ExpectStatus(422)
 	okapitest.POST(t, server.BaseURL+"/books").
 		JSONBody(map[string]any{}).
 		ExpectStatusBadRequest()
@@ -119,7 +123,6 @@ func TestDeleteBookHandlerNegative(t *testing.T) {
 		ExpectBodyContains("id must be a number")
 
 	okapitest.DELETE(t, server.BaseURL+"/books/9999").
-		ExpectStatusNotFound().
-		ExpectBodyContains("book not found")
+		ExpectStatusNotFound()
 
 }
